@@ -3,12 +3,13 @@ import { formatMessageDate } from "@/shared/lib/utils";
 import Input from "@/shared/ui/input";
 import type { ConversationMessage } from "../conversations.types";
 import { useAuth } from "@/features/auth/auth.context";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createMessage,
   deleteMessage,
   updateMessage,
 } from "../conversations.api";
+import { socket } from "@/shared/lib/socket";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +41,62 @@ function Conversation({
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState("");
   const [savingMessageId, setSavingMessageId] = useState<string | null>(null);
+  const messagesRef = useRef(messages);
+  const onMessagesChangeRef = useRef(onMessagesChange);
+  messagesRef.current = messages;
+  onMessagesChangeRef.current = onMessagesChange;
+
+  function changeMessages(
+    update: (current: ConversationMessage[]) => ConversationMessage[],
+  ) {
+    const updatedMessages = update(messagesRef.current);
+    messagesRef.current = updatedMessages;
+    onMessagesChangeRef.current(updatedMessages);
+  }
+
+  function upsertMessage(message: ConversationMessage) {
+    changeMessages((current) => {
+      const existingIndex = current.findIndex(({ id }) => id === message.id);
+      const updated =
+        existingIndex === -1
+          ? [...current, message]
+          : current.map((item) => (item.id === message.id ? message : item));
+
+      return updated.sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+    });
+  }
+
+  useEffect(() => {
+    function handleMessage(message: ConversationMessage) {
+      if (message.conversationId === conversationId) {
+        upsertMessage(message);
+      }
+    }
+
+    function handleDeletedMessage(message: {
+      id: string;
+      conversationId: string;
+    }) {
+      if (message.conversationId === conversationId) {
+        changeMessages((current) =>
+          current.filter((item) => item.id !== message.id),
+        );
+      }
+    }
+
+    socket.on("conversation:message:new", handleMessage);
+    socket.on("conversation:message:updated", handleMessage);
+    socket.on("conversation:message:deleted", handleDeletedMessage);
+
+    return () => {
+      socket.off("conversation:message:new", handleMessage);
+      socket.off("conversation:message:updated", handleMessage);
+      socket.off("conversation:message:deleted", handleDeletedMessage);
+    };
+  }, [conversationId]);
 
   function startEditing(message: ConversationMessage) {
     setEditingMessageId(message.id);
@@ -68,8 +125,8 @@ function Conversation({
     setSavingMessageId(messageId);
     try {
       const updatedMessage = await updateMessage(messageId, content);
-      onMessagesChange(
-        messages.map((message) =>
+      changeMessages((current) =>
+        current.map((message) =>
           message.id === messageId ? updatedMessage : message,
         ),
       );
@@ -90,14 +147,16 @@ function Conversation({
       content,
       replyingTo?.id,
     );
-    onMessagesChange([...messages, message]);
-    setMessageContent("conversations.");
+    upsertMessage(message);
+    setMessageContent("");
     setReplyingTo(null);
   }
 
   async function handleDeleteMessage(messageId: string) {
     await deleteMessage(messageId);
-    onMessagesChange(messages.filter((message) => message.id !== messageId));
+    changeMessages((current) =>
+      current.filter((message) => message.id !== messageId),
+    );
   }
 
   return (

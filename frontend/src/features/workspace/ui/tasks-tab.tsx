@@ -11,6 +11,9 @@ import { useTranslation } from "react-i18next";
 type TasksTabProps = {
   workspaceId: string;
   tasks: WorkspaceTask[];
+  onTasksChange: (
+    update: (tasks: WorkspaceTask[]) => WorkspaceTask[],
+  ) => void;
 };
 
 const EMPTY_FORM: TaskFormState = {
@@ -31,9 +34,12 @@ function formFromTask(task: WorkspaceTask): TaskFormState {
   };
 }
 
-function TasksTab({ workspaceId, tasks: initialTasks }: TasksTabProps) {
+function TasksTab({
+  workspaceId,
+  tasks,
+  onTasksChange,
+}: TasksTabProps) {
   const { t } = useTranslation();
-  const [tasks, setTasks] = useState(initialTasks);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formState, setFormState] = useState<TaskFormState>(EMPTY_FORM);
   const [editingTask, setEditingTask] = useState<WorkspaceTask | null>(null);
@@ -71,14 +77,21 @@ function TasksTab({ workspaceId, tasks: initialTasks }: TasksTabProps) {
     try {
       if (editingTask) {
         const savedTask = await updateTask(editingTask.id, payload);
-        setTasks((currentTasks) =>
-          currentTasks.map((task) =>
-            task.id === savedTask.id ? savedTask : task,
-          ),
-        );
+        onTasksChange((currentTasks) => {
+          const exists = currentTasks.some((task) => task.id === savedTask.id);
+          return exists
+            ? currentTasks.map((task) =>
+                task.id === savedTask.id ? savedTask : task,
+              )
+            : [...currentTasks, savedTask];
+        });
       } else {
         const savedTask = await createTask(workspaceId, payload);
-        setTasks((currentTasks) => [...currentTasks, savedTask]);
+        onTasksChange((currentTasks) =>
+          currentTasks.some((task) => task.id === savedTask.id)
+            ? currentTasks
+            : [...currentTasks, savedTask],
+        );
       }
       setDialogOpen(false);
     } catch {
@@ -89,21 +102,20 @@ function TasksTab({ workspaceId, tasks: initialTasks }: TasksTabProps) {
   }
 
   async function changeTaskStatus(taskId: string, status: TaskStatus) {
-    const previousTasks = tasks;
     try {
       const updatedTask = await updateTask(taskId, { status });
 
-      setTasks((currentTasks) =>
+      onTasksChange((currentTasks) =>
         currentTasks.map((task) => (task.id === taskId ? updatedTask : task)),
       );
-    } catch {
-      setTasks(previousTasks);
+    } catch (error) {
+      console.error("Failed to update task status", error);
     }
   }
 
   async function handleTaskDelete(taskId: string) {
     await deleteTask(taskId);
-    setTasks((currentTasks) =>
+    onTasksChange((currentTasks) =>
       currentTasks.filter((task) => task.id !== taskId),
     );
   }

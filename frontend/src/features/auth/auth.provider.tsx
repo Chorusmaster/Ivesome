@@ -12,10 +12,33 @@ import type { User } from "./auth.types";
 import { refresh } from "./auth.api";
 import { updateProfile as performProfileUpdate } from "../profile/profile.api";
 import type { UpdateProfileData } from "../profile/profile.types";
+import { socket } from "@/shared/lib/socket";
 
 function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (isLoading || !user || user.status !== "ACTIVE") {
+      return;
+    }
+
+    socket.connect();
+
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+    });
+
+    socket.on("disconnect", () => {
+      console.log("Disconnected");
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.disconnect();
+    };
+  }, [isLoading, user]);
 
   async function refreshUser() {
     try {

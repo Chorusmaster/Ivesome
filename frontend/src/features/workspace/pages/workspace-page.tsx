@@ -11,11 +11,12 @@ import { useTranslation } from "react-i18next";
 import TasksTab from "../ui/tasks-tab";
 import ChatTab from "../ui/chat-tab";
 import MembersTab from "../ui/members-tab";
-import SettingsTab from "../ui/settings-tab";
 import RequestsTab from "../ui/requests-tab";
 import type { ParticipationRequest } from "@/features/participation-requests/participation-requests.types";
+import type { WorkspaceTask } from "../workspace.types";
+import { socket } from "@/shared/lib/socket";
 
-function workspacePage() {
+function WorkspacePage() {
   const { t } = useTranslation();
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -52,6 +53,43 @@ function workspacePage() {
     loadWorkspace();
   }, [workspaceId, t]);
 
+  useEffect(() => {
+    function upsertTask(task: WorkspaceTask) {
+      setWorkspace((current) => {
+        if (!current || task.workspaceId !== current.id) return current;
+
+        const existing = current.tasks.some(({ id }) => id === task.id);
+        return {
+          ...current,
+          tasks: existing
+            ? current.tasks.map((item) => (item.id === task.id ? task : item))
+            : [...current.tasks, task],
+        };
+      });
+    }
+
+    function removeTask(task: { id: string; workspaceId: string }) {
+      setWorkspace((current) => {
+        if (!current || task.workspaceId !== current.id) return current;
+
+        return {
+          ...current,
+          tasks: current.tasks.filter((item) => item.id !== task.id),
+        };
+      });
+    }
+
+    socket.on("task:created", upsertTask);
+    socket.on("task:updated", upsertTask);
+    socket.on("task:deleted", removeTask);
+
+    return () => {
+      socket.off("task:created", upsertTask);
+      socket.off("task:updated", upsertTask);
+      socket.off("task:deleted", removeTask);
+    };
+  }, []);
+
   if (loading) {
     return <Loading fullScreen={true} text={t("workspace.loading")} />;
   }
@@ -71,7 +109,19 @@ function workspacePage() {
     {
       name: "TASKS",
       label: t("workspace.tabs.tasks"),
-      element: <TasksTab workspaceId={workspace.id} tasks={workspace.tasks} />,
+      element: (
+        <TasksTab
+          workspaceId={workspace.id}
+          tasks={workspace.tasks}
+          onTasksChange={(update) =>
+            setWorkspace((current) =>
+              current
+                ? { ...current, tasks: update(current.tasks) }
+                : current,
+            )
+          }
+        />
+      ),
     },
     {
       name: "CHAT",
@@ -92,12 +142,7 @@ function workspacePage() {
           setRequests={setPendingRequests}
         />
       ),
-    },
-    {
-      name: "SETTINGS",
-      label: t("workspace.tabs.settings"),
-      element: <SettingsTab />,
-    },
+    }
   ] as const;
 
   type WorkspaceTabNames = (typeof workspaceTabs)[number]["name"];
@@ -151,4 +196,4 @@ function workspacePage() {
   );
 }
 
-export default workspacePage;
+export default WorkspacePage;

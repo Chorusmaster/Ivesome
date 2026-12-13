@@ -9,6 +9,7 @@ import {
 } from "./notification.repository.js";
 import { getUserById } from "../user/user.repository.js";
 import { getSettingsByUserId } from "../settings/settings.repository.js";
+import { notifyUser } from "../../websocket/realtime-gateway.js";
 
 export async function listNotifications(userId: string) {
   return listNotificationsByUserId(userId);
@@ -52,10 +53,13 @@ export async function createNotification(
   }
 
   if (canSend) {
-    return createNotificationDb({
+    const result = await createNotificationDb({
       userId,
       ...data,
     });
+
+    notifyUser(userId, result);
+    return result;
   }
 }
 
