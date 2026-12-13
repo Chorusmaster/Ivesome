@@ -9,8 +9,8 @@ function ProtectedLayout() {
     return <Loading text="Loading page..." fullScreen={true} />;
   }
 
-  if (user && user.status=="UNVERIFIED") {
-    console.log(user)
+  if (user && user.status == "UNVERIFIED") {
+    console.log(user);
     return <Navigate to="/verify-email" replace />;
   }
 
@@ -18,9 +18,7 @@ function ProtectedLayout() {
     return <Navigate to="/login" replace />;
   }
 
-  return (
-    <Outlet />
-  );
+  return <Outlet />;
 }
 
 export default ProtectedLayout;

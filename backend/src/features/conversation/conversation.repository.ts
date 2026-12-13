@@ -82,12 +82,25 @@ export async function getConversationById(id: string) {
 }
 
 export async function getConversationMemberIds(id: string) {
-  const members = await prisma.conversationMember.findMany({
-    where: { conversationId: id },
-    select: { userId: true },
+  const conversation = await prisma.conversation.findUnique({
+    where: { id },
+    select: {
+      workspaceId: true,
+      members: { select: { userId: true } },
+    },
   });
 
-  return members.map((member) => member.userId);
+  if (!conversation) return [];
+  if (!conversation.workspaceId) {
+    return conversation.members.map((member) => member.userId);
+  }
+
+  const project = await prisma.project.findFirst({
+    where: { workspace: { id: conversation.workspaceId } },
+    select: { members: { select: { userId: true } } },
+  });
+
+  return project?.members.map((member) => member.userId) ?? [];
 }
 
 export async function createConversation(

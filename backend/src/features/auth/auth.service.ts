@@ -34,6 +34,8 @@ import {
   revokeRefreshSession,
 } from "./auth.repository.js";
 import { randomUUID } from "node:crypto";
+import { verifyAccessToken } from "./auth.tokens.js";
+import { getUserAuthStatus } from "../user/user.repository.js";
 
 async function createAuthSession(user: Pick<User, "id" | "email" | "role">) {
   const userId = user.id;
@@ -247,4 +249,19 @@ export async function changePassword(password: string, token: string) {
     passwordHash,
     storedToken.id,
   );
+}
+
+export async function authenticateUser(accessToken: string) {
+  const payload = verifyAccessToken(accessToken);
+  const statusObj = await getUserAuthStatus(payload.sub);
+
+  if (!statusObj?.status || statusObj.status === "BLOCKED") {
+    throw new Error("Unauthorized");
+  }
+
+  return {
+    id: payload.sub,
+    role: payload.role,
+    status: statusObj.status,
+  };
 }

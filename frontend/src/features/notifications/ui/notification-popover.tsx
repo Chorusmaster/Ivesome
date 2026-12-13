@@ -15,6 +15,7 @@ import type {
 import { useNavigate } from "react-router-dom";
 import { getComment } from "@/features/projects/comments.api";
 import { formatDate } from "@/shared/lib/utils";
+import { socket } from "@/shared/lib/socket";
 
 function NotificationPopover() {
   const { t } = useTranslation();
@@ -40,6 +41,18 @@ function NotificationPopover() {
 
   useEffect(() => {
     void fetchNotifications();
+  }, []);
+
+  useEffect(() => {
+    const handleNotification = (notification: NotificationItem) => {
+      setNotifications((prev) => [...prev, notification]);
+    };
+
+    socket.on("notification:new", handleNotification);
+
+    return () => {
+      socket.off("notification:new", handleNotification);
+    };
   }, []);
 
   const handleNotificationReference = async (

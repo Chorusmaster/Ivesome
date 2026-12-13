@@ -12,6 +12,7 @@ import { assertMessageAuthor } from "./message.authorization.js";
 import { getConversationMemberIds } from "../conversation/conversation.repository.js";
 import { createNotification } from "../notification/notification.service.js";
 import { getUser } from "../user/user.service.js";
+import { notifyConversationMembers } from "../../websocket/realtime-gateway.js";
 
 export async function listMessages(conversationId: string, userId: string) {
   await assertConversationMember(conversationId, userId);
@@ -50,6 +51,12 @@ export async function createMessage(
     content,
     ...(parentMessageId !== undefined && { parentMessageId }),
   });
+  const memberIds = await getConversationMemberIds(conversationId);
+  notifyConversationMembers(
+    memberIds,
+    "conversation:message:new",
+    createdMessage,
+  );
 
   const user = await getUser(authorId);
   const authorName = user?.firstName && user?.lastName
@@ -57,8 +64,7 @@ export async function createMessage(
     : user?.login
       ? `User ${user.login}`
       : "Someone";
-  const recipientIds = (await getConversationMemberIds(conversationId))
-    .filter((memberId) => memberId !== authorId);
+  const recipientIds = memberIds.filter((memberId) => memberId !== authorId);
 
   await Promise.all(recipientIds.map((recipientId) => createNotification(recipientId, {
     message: `${authorName} sent you a message`,
@@ -76,11 +82,24 @@ export async function updateMessage(
 ) {
   const message = await getMessageById(messageId);
   assertMessageAuthor(message, authorId);
-  return updateMessageDb(messageId, content);
+  const updatedMessage = await updateMessageDb(messageId, content);
+  const memberIds = await getConversationMemberIds(updatedMessage.conversationId);
+  notifyConversationMembers(
+    memberIds,
+    "conversation:message:updated",
+    updatedMessage,
+  );
+  return updatedMessage;
 }
 
 export async function deleteMessage(messageId: string, authorId: string) {
   const message = await getMessageById(messageId);
   assertMessageAuthor(message, authorId);
-  await deleteMessageDb(messageId);
+  const deletedMessage = await deleteMessageDb(messageId);
+  const memberIds = await getConversationMemberIds(deletedMessage.conversationId);
+  notifyConversationMembers(
+    memberIds,
+    "conversation:message:deleted",
+    { id: deletedMessage.id, conversationId: deletedMessage.conversationId },
+  );
 }

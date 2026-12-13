@@ -8,6 +8,7 @@ import {
   getTasksByWorkspaceId,
   updateTask as updateTaskDb,
 } from "./task.repository.js";
+import { notifyWorkspaceMembers } from "../../websocket/realtime-gateway.js";
 
 async function assertWorkspaceMember(workspaceId: string, userId: string) {
   const workspace = await getWorkspaceByID(workspaceId);
@@ -30,8 +31,8 @@ async function assertCanModifyTask(taskId: string, userId: string) {
     throw new ApiError(404, "Task not found");
   }
 
-  await assertWorkspaceMember(task.workspaceId, userId);
-  return task;
+  const workspace = await assertWorkspaceMember(task.workspaceId, userId);
+  return { task, workspace };
 }
 
 export async function listTasks(workspaceId: string, userId: string) {
@@ -49,14 +50,20 @@ export async function createTask(
     deadline?: string;
   },
 ) {
-  await assertWorkspaceMember(workspaceId, userId);
-  return createTaskDb({
+  const workspace = await assertWorkspaceMember(workspaceId, userId);
+  const task = await createTaskDb({
     workspaceId,
     title: data.title,
     ...(data.description !== undefined && { description: data.description }),
     ...(data.status !== undefined && { status: data.status }),
     ...(data.deadline !== undefined && { deadline: new Date(data.deadline) }),
   });
+  notifyWorkspaceMembers(
+    workspace.project.members.map((member) => member.user.id),
+    "task:created",
+    task,
+  );
+  return task;
 }
 
 export async function updateTask(
@@ -69,16 +76,27 @@ export async function updateTask(
     deadline?: string;
   },
 ) {
-  await assertCanModifyTask(taskId, userId);
-  return updateTaskDb(taskId, {
+  const { workspace } = await assertCanModifyTask(taskId, userId);
+  const task = await updateTaskDb(taskId, {
     ...(data.title !== undefined && { title: data.title }),
     ...(data.description !== undefined && { description: data.description }),
     ...(data.status !== undefined && { status: data.status }),
     ...(data.deadline !== undefined && { deadline: new Date(data.deadline) }),
   });
+  notifyWorkspaceMembers(
+    workspace.project.members.map((member) => member.user.id),
+    "task:updated",
+    task,
+  );
+  return task;
 }
 
 export async function deleteTask(taskId: string, userId: string) {
-  await assertCanModifyTask(taskId, userId);
-  await deleteTaskDb(taskId);
+  const { workspace } = await assertCanModifyTask(taskId, userId);
+  const task = await deleteTaskDb(taskId);
+  notifyWorkspaceMembers(
+    workspace.project.members.map((member) => member.user.id),
+    "task:deleted",
+    { id: task.id, workspaceId: task.workspaceId },
+  );
 }
