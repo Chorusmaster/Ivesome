@@ -6,4 +6,6 @@ export const createParticipationRequestSchema = z.object({
 
 export const updateParticipationRequestSchema = z.object({
   status: z.enum(["ACCEPTED", "REJECTED"]),
-});
+}).or(z.object({
+  message: z.string().trim().max(2000),
+}));

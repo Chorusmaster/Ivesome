@@ -6,6 +6,7 @@ import {
   listMyRequests,
   listProjectRequests,
   updateParticipationRequest,
+  updateParticipationRequestMessage,
 } from "./participation-request.service.js";
 
 export async function createParticipationRequestHandler(req: Request, res: Response) {
@@ -21,7 +22,12 @@ export async function listMyRequestsHandler(req: Request, res: Response) {
 }
 
 export async function updateParticipationRequestHandler(req: Request, res: Response) {
-  res.json(await updateParticipationRequest(getParam(req.params.requestId, "request id"), req.user.id, req.body.status));
+  const requestId = getParam(req.params.requestId, "request id");
+  if ("message" in req.body) {
+    res.json(await updateParticipationRequestMessage(requestId, req.user.id, req.body.message));
+    return;
+  }
+  res.json(await updateParticipationRequest(requestId, req.user.id, req.body.status));
 }
 
 export async function cancelParticipationRequestHandler(req: Request, res: Response) {

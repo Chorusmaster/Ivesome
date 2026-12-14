@@ -33,14 +33,23 @@
   "participation": {
     "button": {
       "sent": "Žiadosť odoslaná",
-      "send": "Odoslať žiadosť o účasť"
+      "send": "Odoslať žiadosť o účasť",
+      "edit": "Upraviť"
     },
     "dialog": {
-      "title": "Odoslať žiadosť o účasť",
-      "description": "Napíšte vlastníkovi projektu, prečo sa chcete pripojiť k jeho tímu.",
       "close": "Zavrieť",
-      "sending": "Odosielanie...",
-      "submit": "Odoslať žiadosť"
+      "create": {
+        "title": "Odoslať žiadosť o účasť",
+        "description": "Napíšte vlastníkovi projektu, prečo sa chcete pripojiť k jeho tímu.",
+        "submitting": "Odosielanie...",
+        "submit": "Odoslať žiadosť"
+      },
+      "update": {
+        "title": "Upraviť žiadosť o účasť",
+        "description": "Upravte správu odoslanú vlastníkovi projektu.",
+        "submitting": "Upravovanie...",
+        "submit": "Uložiť zmeny"
+      }
     }
   },
   "projectAbout": {

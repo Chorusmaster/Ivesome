@@ -33,14 +33,23 @@
   "participation": {
     "button": {
       "sent": "Request sent",
-      "send": "Send participation request"
+      "send": "Send participation request",
+      "edit": "Edit"
     },
     "dialog": {
-      "title": "Send participation request",
-      "description": "Tell the project owner why you'd like to join their team.",
       "close": "Close",
-      "sending": "Sending...",
-      "submit": "Send request"
+      "create": {
+        "title": "Send participation request",
+        "description": "Tell the project owner why you'd like to join their team.",
+        "submitting": "Sending...",
+        "submit": "Send request"
+      },
+      "update": {
+        "title": "Update participation request",
+        "description": "Update the message sent to the project owner.",
+        "submitting": "Updating...",
+        "submit": "Update request"
+      }
     }
   },
   "projectAbout": {

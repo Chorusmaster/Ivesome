@@ -21,6 +21,17 @@ export async function updateParticipationRequest(requestId: string, status: "ACC
   return data;
 }
 
+export async function updateParticipationRequestMessage(
+  requestId: string,
+  message: string,
+) {
+  const { data } = await api.patch<ParticipationRequest>(
+    `/participation-requests/${requestId}`,
+    { message },
+  );
+  return data;
+}
+
 export async function cancelParticipationRequest(requestId: string) {
   await api.delete(`/participation-requests/${requestId}`);
 }

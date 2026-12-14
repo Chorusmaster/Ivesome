@@ -46,7 +46,6 @@ function ProjectPage() {
   const [commentsLoading, setCommentsLoading] = useState(true);
   const [commentsError, setCommentsError] = useState("");
   const [commentSubmitting, setCommentSubmitting] = useState(false);
-  const [requestMessage, setRequestMessage] = useState("");
   const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [requestSent, setRequestSent] = useState(false);
   const [requestError, setRequestError] = useState("");
@@ -194,15 +193,16 @@ function ProjectPage() {
     }
   };
 
-  const handleParticipationRequest = async () => {
+  const handleParticipationRequest = async (message: string) => {
     setRequestSubmitting(true);
     setRequestError("");
     try {
-      await createParticipationRequest(id, requestMessage.trim());
+      await createParticipationRequest(id, message);
       setRequestSent(true);
-      setRequestMessage("");
+      return true;
     } catch {
       setRequestError(t("projects.requestError"));
+      return false;
     } finally {
       setRequestSubmitting(false);
     }
@@ -263,7 +263,6 @@ function ProjectPage() {
             projectRole={projectRole}
             project={project}
             requestSent={requestSent}
-            requestMessage={requestMessage}
             requestSubmitting={requestSubmitting}
             requestError={requestError}
             reportReason={reportReason}
@@ -274,7 +273,6 @@ function ProjectPage() {
             isFavourite={isFavourite}
             statusChanging={statusChanging}
             reportOpen={reportOpen}
-            onRequestMessageChange={setRequestMessage}
             onParticipationRequest={handleParticipationRequest}
             onReportReasonChange={setReportReason}
             onReportSubmit={handleReportSubmit}
