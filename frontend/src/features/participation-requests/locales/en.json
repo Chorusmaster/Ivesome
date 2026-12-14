@@ -3,6 +3,10 @@
   "description": "Track the requests you have sent to join projects",
   "loading": "Loading requests...",
   "errorLoading": "Unable to load participation requests. Please try again",
+  "errorCancelling": "Unable to cancel the participation request. Please try again",
+  "errorUpdating": "Unable to update the participation request. Please try again",
+  "cancel": "Cancel",
+  "cancelling": "Cancelling...",
   "empty": "You have not sent any participation requests yet",
   "unknownProject": "Project unavailable",
   "types": {

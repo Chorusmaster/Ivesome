@@ -3,6 +3,10 @@
   "description": "Sledujte žiadosti o pripojenie k projektom, ktoré ste odoslali",
   "loading": "Načítavanie žiadostí...",
   "errorLoading": "Žiadosti o účasť sa nepodarilo načítať. Skúste to znova",
+  "errorCancelling": "Žiadosť o účasť sa nepodarilo zrušiť. Skúste to znova",
+  "errorUpdating": "Žiadosť o účasť sa nepodarilo upraviť. Skúste to znova",
+  "cancel": "Zrušiť",
+  "cancelling": "Rušenie...",
   "empty": "Zatiaľ ste neposlali žiadne žiadosti o účasť",
   "unknownProject": "Projekt nie je dostupný",
   "types": {

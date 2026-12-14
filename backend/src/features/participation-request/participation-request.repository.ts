@@ -70,6 +70,14 @@ export function deleteParticipationRequest(id: string) {
   return prisma.participationRequest.delete({ where: { id } });
 }
 
+export function updateParticipationRequestMessage(id: string, message: string) {
+  return prisma.participationRequest.update({
+    where: { id },
+    data: { message },
+    include: requestInclude,
+  });
+}
+
 export function updateParticipationRequest(
   id: string,
   status: "ACCEPTED" | "REJECTED",

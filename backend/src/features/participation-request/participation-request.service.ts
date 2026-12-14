@@ -12,6 +12,7 @@ import {
   listProjectParticipationRequests,
   listUserParticipationRequests,
   updateParticipationRequest as updateParticipationRequestDb,
+  updateParticipationRequestMessage as updateParticipationRequestMessageDb,
 } from "./participation-request.repository.js";
 import { createNotification } from "../notification/notification.service.js";
 import { getUser } from "../user/user.service.js";
@@ -88,6 +89,21 @@ export async function updateParticipationRequest(
   });
 
   return updatedRequest;
+}
+
+export async function updateParticipationRequestMessage(
+  requestId: string,
+  userId: string,
+  message: string,
+) {
+  const request = await getParticipationRequestById(requestId);
+  if (!request) throw new ApiError(404, "Participation request not found");
+  if (request.userId !== userId)
+    throw new ApiError(403, "Insufficient permissions");
+  if (request.status !== "PENDING")
+    throw new ApiError(409, "Only pending requests can be updated");
+
+  return updateParticipationRequestMessageDb(requestId, message);
 }
 
 export async function cancelParticipationRequest(

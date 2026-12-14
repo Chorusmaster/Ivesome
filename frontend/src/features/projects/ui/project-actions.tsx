@@ -11,7 +11,6 @@ type ProjectActionsProps = {
   projectRole: string | null;
   project: Project;
   requestSent: boolean;
-  requestMessage: string;
   requestSubmitting: boolean;
   requestError: string;
   reportReason: string;
@@ -22,8 +21,7 @@ type ProjectActionsProps = {
   isFavourite: boolean;
   statusChanging: boolean;
   reportOpen: boolean;
-  onRequestMessageChange: (value: string) => void;
-  onParticipationRequest: () => void;
+  onParticipationRequest: (message: string) => void | boolean | Promise<void | boolean>;
   onReportReasonChange: (value: string) => void;
   onReportSubmit: () => void;
   onUpvote: () => void;
@@ -38,7 +36,6 @@ function ProjectActions({
   projectRole,
   project,
   requestSent,
-  requestMessage,
   requestSubmitting,
   requestError,
   reportReason,
@@ -49,7 +46,6 @@ function ProjectActions({
   isFavourite,
   statusChanging,
   reportOpen,
-  onRequestMessageChange,
   onParticipationRequest,
   onReportReasonChange,
   onReportSubmit,
@@ -99,11 +95,10 @@ function ProjectActions({
     <Card>
       <div className="flex flex-col gap-4 justify-center">
         <ParticipationRequestDialog
+          mode="create"
           requestSent={requestSent}
-          requestMessage={requestMessage}
           requestError={requestError}
           requestSubmitting={requestSubmitting}
-          onRequestMessageChange={(value) => onRequestMessageChange(value)}
           onParticipationRequest={onParticipationRequest}
         />
 
