@@ -21,6 +21,7 @@ import {
   type ProjectComment,
 } from "../comments.api";
 import {
+  cancelParticipationRequest,
   createParticipationRequest,
   getMyParticipationRequests,
 } from "../../participation-requests/participation-requests.api";
@@ -48,6 +49,7 @@ function ProjectPage() {
   const [commentSubmitting, setCommentSubmitting] = useState(false);
   const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [requestSent, setRequestSent] = useState(false);
+  const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const [requestError, setRequestError] = useState("");
   const [reportReason, setReportReason] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
@@ -77,11 +79,12 @@ function ProjectPage() {
 
     async function loadParticipationRequests() {
       const requests = await getMyParticipationRequests();
-      const isSentRequest = requests.some(
+      const pendingRequest = requests.find(
         (request) =>
           request.projectId === projectId && request.status === "PENDING",
       );
-      setRequestSent(isSentRequest);
+      setRequestSent(Boolean(pendingRequest));
+      setPendingRequestId(pendingRequest?.id ?? null);
     }
 
     loadComments();
@@ -197,12 +200,29 @@ function ProjectPage() {
     setRequestSubmitting(true);
     setRequestError("");
     try {
-      await createParticipationRequest(id, message);
+      const request = await createParticipationRequest(id, message);
       setRequestSent(true);
+      setPendingRequestId(request.id);
       return true;
     } catch {
       setRequestError(t("projects.requestError"));
       return false;
+    } finally {
+      setRequestSubmitting(false);
+    }
+  };
+
+  const handleUndoParticipationRequest = async () => {
+    if (!pendingRequestId) return;
+
+    setRequestSubmitting(true);
+    setRequestError("");
+    try {
+      await cancelParticipationRequest(pendingRequestId);
+      setRequestSent(false);
+      setPendingRequestId(null);
+    } catch {
+      setRequestError(t("projects.undoRequestError"));
     } finally {
       setRequestSubmitting(false);
     }
@@ -274,6 +294,7 @@ function ProjectPage() {
             statusChanging={statusChanging}
             reportOpen={reportOpen}
             onParticipationRequest={handleParticipationRequest}
+            onUndoParticipationRequest={handleUndoParticipationRequest}
             onReportReasonChange={setReportReason}
             onReportSubmit={handleReportSubmit}
             onUpvote={toggleUpvote}

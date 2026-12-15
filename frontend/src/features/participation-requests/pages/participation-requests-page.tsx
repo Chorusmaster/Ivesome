@@ -155,7 +155,6 @@ function ParticipationRequestsPage() {
                     <div className="mt-4 flex justify-end gap-2">
                       <ParticipationRequestDialog
                         mode="update"
-                        requestSent={false}
                         initialMessage={request.message ?? ""}
                         requestError={actionError}
                         requestSubmitting={processingId === request.id}
