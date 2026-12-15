@@ -15,7 +15,6 @@ import { useTranslation } from "react-i18next";
 
 type ParticipationRequestDialogProps = {
   mode: "create" | "update";
-  requestSent: boolean;
   initialMessage?: string;
   requestError?: string;
   requestSubmitting: boolean;
@@ -25,7 +24,6 @@ type ParticipationRequestDialogProps = {
 
 export function ParticipationRequestDialog({
   mode,
-  requestSent,
   initialMessage = "",
   requestError,
   requestSubmitting,
@@ -50,17 +48,13 @@ export function ParticipationRequestDialog({
       }}
     >
       <DialogTrigger
-        disabled={
-          disabled || requestSubmitting || (mode === "create" && requestSent)
-        }
+        disabled={disabled || requestSubmitting}
         className="button flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-hover disabled:bg-primary-hover transition"
       >
         {mode === "update" ? <PenBox /> : <Users />}
         {mode === "update"
           ? t("projects.participation.button.edit")
-          : requestSent
-            ? t("projects.participation.button.sent")
-            : t("projects.participation.button.send")}
+          : t("projects.participation.button.send")}
       </DialogTrigger>
 
       <DialogContent className="bg-surface border border-border ring-border sm:max-w-md gap-2">

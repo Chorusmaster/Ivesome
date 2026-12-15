@@ -1,4 +1,4 @@
-import { Bookmark, Share2, Triangle, Flag } from "lucide-react";
+import { Bookmark, Share2, Triangle, Flag, Users } from "lucide-react";
 import Card from "@/shared/ui/card";
 import { Link } from "react-router-dom";
 import type { Project } from "../projects.types";
@@ -22,6 +22,7 @@ type ProjectActionsProps = {
   statusChanging: boolean;
   reportOpen: boolean;
   onParticipationRequest: (message: string) => void | boolean | Promise<void | boolean>;
+  onUndoParticipationRequest: () => void | Promise<void>;
   onReportReasonChange: (value: string) => void;
   onReportSubmit: () => void;
   onUpvote: () => void;
@@ -47,6 +48,7 @@ function ProjectActions({
   statusChanging,
   reportOpen,
   onParticipationRequest,
+  onUndoParticipationRequest,
   onReportReasonChange,
   onReportSubmit,
   onUpvote,
@@ -94,13 +96,31 @@ function ProjectActions({
   ) : (
     <Card>
       <div className="flex flex-col gap-4 justify-center">
-        <ParticipationRequestDialog
-          mode="create"
-          requestSent={requestSent}
-          requestError={requestError}
-          requestSubmitting={requestSubmitting}
-          onParticipationRequest={onParticipationRequest}
-        />
+        {requestSent ? (
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => void onUndoParticipationRequest()}
+              disabled={requestSubmitting}
+              className="button w-full flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-hover disabled:bg-primary-hover transition"
+            >
+              <Users />
+              {requestSubmitting
+                ? t("projects.participation.button.undoing")
+                : t("projects.participation.button.undo")}
+            </button>
+            {requestError && (
+              <p className="text-sm text-danger">{requestError}</p>
+            )}
+          </div>
+        ) : (
+          <ParticipationRequestDialog
+            mode="create"
+            requestError={requestError}
+            requestSubmitting={requestSubmitting}
+            onParticipationRequest={onParticipationRequest}
+          />
+        )}
 
         <div className="flex justify-center gap-4">
           <button
