@@ -2,7 +2,7 @@ import { prisma } from "../../config/database.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import type { Skill, Tag, User } from "../../generated/prisma/client.js";
 import type { CreateUserData, UpdateUserData } from "./user.types.js";
-import type { UserStatus } from "../user/user.types.js";
+import type { UserSearchSort, UserStatus } from "./user.types.js";
 
 export type UserWithPreferences = User & {
   skills: Skill[];
@@ -65,6 +65,137 @@ export async function createUsers(users: CreateUserData[]): Promise<User[]> {
 
 export async function getAllUsers(): Promise<User[]> {
   return prisma.user.findMany();
+}
+
+function getDistance(
+  first: { latitude: number; longitude: number },
+  second: { latitude: number; longitude: number },
+) {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDifference = toRadians(second.latitude - first.latitude);
+  const longitudeDifference = toRadians(second.longitude - first.longitude);
+  const haversine =
+    Math.sin(latitudeDifference / 2) ** 2 +
+    Math.cos(toRadians(first.latitude)) *
+      Math.cos(toRadians(second.latitude)) *
+      Math.sin(longitudeDifference / 2) ** 2;
+  const boundedHaversine = Math.min(1, Math.max(0, haversine));
+
+  return (
+    2 * Math.atan2(Math.sqrt(boundedHaversine), Math.sqrt(1 - boundedHaversine))
+  );
+}
+
+export async function searchPublicUsers(
+  query?: string,
+  sort: UserSearchSort = "relevant",
+  requesterId?: string,
+) {
+  const searchTerm = query?.trim();
+
+  const users = await prisma.user.findMany({
+    where: {
+      status: "ACTIVE",
+      AND: [
+        {
+          OR: [
+            { settings: { is: null } },
+            { settings: { is: { publicProfile: true } } },
+          ],
+        },
+        ...(searchTerm
+          ? [
+              {
+                OR: [
+                  { login: { contains: searchTerm, mode: "insensitive" as const } },
+                  { firstName: { contains: searchTerm, mode: "insensitive" as const } },
+                  { lastName: { contains: searchTerm, mode: "insensitive" as const } },
+                  { bio: { contains: searchTerm, mode: "insensitive" as const } },
+                ],
+              },
+            ]
+          : []),
+      ],
+    },
+    select: {
+      id: true,
+      login: true,
+      firstName: true,
+      lastName: true,
+      avatarLink: true,
+      bio: true,
+      createdAt: true,
+      location: {
+        select: { latitude: true, longitude: true, countryCode: true },
+      },
+      skills: { select: { name: true } },
+      settings: { select: { showLocation: true } },
+      projectMemberships: {
+        where: { project: { status: "ACTIVE", visibility: "PUBLIC" } },
+        select: {
+          project: { select: { _count: { select: { upvotes: true } } } },
+        },
+      },
+    },
+  });
+
+  const requester =
+    sort === "nearest" && requesterId
+      ? await prisma.user.findUnique({
+          where: { id: requesterId },
+          select: {
+            location: { select: { latitude: true, longitude: true } },
+          },
+        })
+      : null;
+
+  const origin = requester?.location;
+  const results = users.map(
+    ({ location, skills, settings, projectMemberships, ...user }) => ({
+      ...user,
+      location:
+        settings?.showLocation === false || !location
+          ? null
+          : { countryCode: location.countryCode },
+      skills: skills.map(({ name }) => name),
+      popularity: projectMemberships.reduce(
+        (total, { project }) => total + project._count.upvotes,
+        0,
+      ),
+      distance:
+        sort === "nearest" &&
+        origin &&
+        location &&
+        settings?.showLocation !== false
+          ? getDistance(origin, location)
+          : null,
+    }),
+  );
+
+  results.sort((first, second) => {
+    if (sort === "newest") {
+      return second.createdAt.getTime() - first.createdAt.getTime();
+    }
+
+    if (sort === "popular" && first.popularity !== second.popularity) {
+      return second.popularity - first.popularity;
+    }
+
+    if (sort === "nearest") {
+      if (first.distance === null && second.distance !== null) return 1;
+      if (second.distance === null && first.distance !== null) return -1;
+      if (first.distance !== null && second.distance !== null) {
+        const distanceDifference = first.distance - second.distance;
+        if (distanceDifference !== 0) return distanceDifference;
+      }
+    }
+
+    return second.createdAt.getTime() - first.createdAt.getTime();
+  });
+
+  return results
+    .slice(0, 50)
+    .map(({ popularity, distance, ...user }) => user);
 }
 
 export async function deleteAllUsers() {

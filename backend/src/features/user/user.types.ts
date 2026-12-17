@@ -41,6 +41,14 @@ export type UserRole = typeof USER_ROLE_VALUES[number];
 export const USER_STATUS_VALUES = ["UNVERIFIED", "ACTIVE", "BLOCKED"] as const;
 export type UserStatus = typeof USER_STATUS_VALUES[number];
 
+export const USER_SEARCH_SORT_VALUES = [
+  "relevant",
+  "newest",
+  "popular",
+  "nearest",
+] as const;
+export type UserSearchSort = typeof USER_SEARCH_SORT_VALUES[number];
+
 export interface ProfileLink {
   type: "GITHUB" | "LINKEDIN" | "UNKNOWN"
   link: string

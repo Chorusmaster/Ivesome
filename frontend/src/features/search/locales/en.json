@@ -1,11 +1,11 @@
 {
-  "title": "Search ideas",
+  "title": "Search page",
   "subtitle": "Formed based on your preferences and interactions with the platform",
   "categories": {
     "all": "All",
     "projects": "Projects",
     "ideas": "Ideas",
-    "people": "People"
+    "users": "Users"
   },
   "sort": {
     "label": "Sorted:",

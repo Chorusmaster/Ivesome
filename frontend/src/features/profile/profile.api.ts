@@ -1,4 +1,4 @@
-import type { UpdateProfileData } from "./profile.types";
+import type { UpdateProfileData, UserSearchResult } from "./profile.types";
 import { api } from "@/api/axios";
 
 export const updateProfile = async (data: UpdateProfileData) => {
@@ -48,6 +48,16 @@ export const getProfile = async () => {
 
 export const getUser = async (id: string) => {
   const { data } = await api.get(`/user/${id}`);
+  return data;
+};
+
+export const searchUsers = async (
+  query?: string,
+  sort?: "relevant" | "newest" | "popular" | "nearest",
+) => {
+  const { data } = await api.get<UserSearchResult[]>("/users", {
+    params: { ...(query && { query }), ...(sort && { sort }) },
+  });
   return data;
 };
 

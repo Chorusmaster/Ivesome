@@ -1,7 +1,12 @@
-import type { RawUpdateUserData, UserStatus } from "./user.types.js";
+import type {
+  RawUpdateUserData,
+  UserSearchSort,
+  UserStatus,
+} from "./user.types.js";
 import {
   deleteUserById,
   getUserById,
+  searchPublicUsers,
   updateUser,
 } from "./user.repository.js";
 import { ApiError } from "../../types/error.types.js";
@@ -97,6 +102,14 @@ export async function getUserProfile(userId: string, requesterId?: string) {
     links,
     createdAt,
   };
+}
+
+export async function searchUsers(
+  query?: string,
+  sort?: UserSearchSort,
+  requesterId?: string,
+) {
+  return searchPublicUsers(query, sort, requesterId);
 }
 
 export async function deleteUser(userId: string) {

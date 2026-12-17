@@ -5,6 +5,7 @@ import { requireAdmin } from "../../middlewares/admin.middleware.js";
 import {
   updateProfileHandler,
   getUserHandler,
+  searchUsersHandler,
   deleteMeHandler,
   updateUserStatusHandler,
 } from "./user.controller.js";
@@ -26,6 +27,8 @@ router.put(
 );
 
 router.get("/user/:id", optionalAuth, getUserHandler);
+
+router.get("/users", optionalAuth, searchUsersHandler);
 
 router.delete("/users/me", authenticate, deleteMeHandler);
 
