@@ -3,10 +3,19 @@ import {
   updateProfile,
   getUserProfile,
   deleteUser,
+  searchUsers,
   updateUserStatus,
 } from "./user.service.js";
 import { getParam } from "../../utils/validation.js";
 import { ApiError } from "../../types/error.types.js";
+import {
+  USER_SEARCH_SORT_VALUES,
+  type UserSearchSort,
+} from "./user.types.js";
+
+function isUserSearchSort(value: unknown): value is UserSearchSort {
+  return USER_SEARCH_SORT_VALUES.some((sort) => sort === value);
+}
 
 export async function updateProfileHandler(req: Request, res: Response) {
   const imageUrl = req.file
@@ -21,6 +30,22 @@ export async function updateProfileHandler(req: Request, res: Response) {
 export async function getUserHandler(req: Request, res: Response) {
   res.json(
     await getUserProfile(getParam(req.params.id, "user id"), req.user?.id),
+  );
+}
+
+export async function searchUsersHandler(req: Request, res: Response) {
+  const query = req.query.query;
+  if (query !== undefined && typeof query !== "string") {
+    throw new ApiError(422, "Invalid user search query");
+  }
+
+  const sort = req.query.sort;
+  if (sort !== undefined && !isUserSearchSort(sort)) {
+    throw new ApiError(422, "Invalid user search sort");
+  }
+
+  res.json(
+    await searchUsers(query?.trim() || undefined, sort, req.user?.id),
   );
 }
 

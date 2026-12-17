@@ -1,11 +1,11 @@
 {
-  "title": "Vyhľadávanie nápadov",
+  "title": "Vyhľadávacia stránka",
   "subtitle": "Vytvorené na základe vašich preferencií a interakcií s platformou",
   "categories": {
     "all": "Všetko",
     "projects": "Projekty",
     "ideas": "Nápady",
-    "people": "Ľudia"
+    "users": "Používateľia"
   },
   "sort": {
     "label": "Zoradené:",

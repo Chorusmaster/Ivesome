@@ -7,6 +7,9 @@ import type { ProjectFilters } from "@/features/search/ui/filters-card";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/auth.context";
+import type { UserSearchResult } from "@/features/profile/profile.types";
+import { searchUsers } from "@/features/profile/profile.api";
+import UserDiscoveryCard from "@/features/search/ui/user-discovery-card";
 
 type SearchSort = ProjectSort | "nearest";
 
@@ -33,13 +36,14 @@ function SearchPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [users, setUsers] = useState<UserSearchResult[]>([]);
   const [sort, setSort] = useState<SearchSort>("relevant");
   const [filters, setFilters] = useState<ProjectFilters>({});
 
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") ?? undefined;
 
-  const [searchType, setSearchType] = useState<"PROJECTS" | "PEOPLE">(
+  const [searchType, setSearchType] = useState<"PROJECTS" | "USERS">(
     "PROJECTS",
   );
   const origin = user?.location;
@@ -88,8 +92,17 @@ function SearchPage() {
       }
     };
 
-    loadProjects();
-  }, [sort, filters, query, hasOrigin, origin]);
+    const loadUsers = async () => {
+      const results = await searchUsers(query, sort);
+      setUsers(results);
+    };
+
+    if (searchType === "PROJECTS") {
+      loadProjects();
+    } else {
+      loadUsers();
+    }
+  }, [sort, filters, query, hasOrigin, origin, searchType]);
 
   return (
     <div className="main-container-narrow">
@@ -112,15 +125,15 @@ function SearchPage() {
             {t("search.categories.projects")}
           </button>
           <button
-            onClick={() => setSearchType("PEOPLE")}
+            onClick={() => setSearchType("USERS")}
             className={
               "px-4 py-1 rounded-full cursor-pointer select-none" +
-              (searchType == "PEOPLE"
+              (searchType == "USERS"
                 ? " bg-primary text-white"
                 : " text-text-primary bg-surface border border-border hover:border-primary transition")
             }
           >
-            {t("search.categories.people")}
+            {t("search.categories.users")}
           </button>
         </div>
         <div className="flex items-center">
@@ -151,20 +164,32 @@ function SearchPage() {
       </div>
 
       <div className="grid grid-cols-4 gap-4 mt-8">
-        <div className="col-span-3 flex flex-col gap-6">
-          {projects.length === 0 ? (
+        <div
+          className={`flex flex-col gap-6 ${searchType === "PROJECTS" ? "col-span-3" : "col-span-4"}`}
+        >
+          {searchType === "PROJECTS" && projects.length === 0 ? (
+            <div className="text-muted text-subheading">
+              {t("search.emptyState")}
+            </div>
+          ) : searchType === "PROJECTS" ? (
+            projects.map((project) => (
+              <DiscoveryCard key={project.id} project={project} />
+            ))
+          ) : users.length === 0 ? (
             <div className="text-muted text-subheading">
               {t("search.emptyState")}
             </div>
           ) : (
-            projects.map((project) => (
-              <DiscoveryCard key={project.id} project={project} />
+            users.map((person) => (
+              <UserDiscoveryCard key={person.id} user={person} />
             ))
           )}
         </div>
-        <aside>
-          <FiltersCard onChange={(f) => setFilters(f)} />
-        </aside>
+        {searchType === "PROJECTS" && (
+          <aside>
+            <FiltersCard onChange={(f) => setFilters(f)} />
+          </aside>
+        )}
       </div>
     </div>
   );

@@ -42,3 +42,15 @@ export interface ProfileLink {
   type: "GITHUB" | "LINKEDIN" | "UNKNOWN"
   link: string
 }
+
+export type UserSearchResult = {
+  id: string;
+  login: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarLink: string | null;
+  bio: string | null;
+  location: { countryCode: string | null } | null;
+  skills: string[];
+  createdAt: string;
+};
