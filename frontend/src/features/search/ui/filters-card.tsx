@@ -5,7 +5,10 @@ import type { ProjectStage } from "@/features/projects/projects.types";
 import type { FilterOption } from "./filter-group";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getPopularTags } from "@/features/taxonomy/taxonomy.api";
+import {
+  getPopularSkills,
+  getPopularTags,
+} from "@/features/taxonomy/taxonomy.api";
 
 const MAX_TAG_FILTERS = 8;
 
@@ -14,33 +17,53 @@ export type ProjectFilters = {
   tags?: string[];
 };
 
-type FiltersCardProps = {
-  onChange: (filters: ProjectFilters) => void;
+export type UserFilters = {
+  skills?: string[];
 };
 
-function FiltersCard({ onChange }: FiltersCardProps) {
+type FiltersCardProps = {
+  mode?: "PROJECTS" | "USERS";
+  onChange: (filters: ProjectFilters | UserFilters) => void;
+};
+
+function FiltersCard({ mode = "PROJECTS", onChange }: FiltersCardProps) {
   const { t } = useTranslation();
   const [selectedStages, setSelectedStages] = useState<ProjectStage[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [tagsOptions, setTagsOptions] = useState<FilterOption<string>[]>([]);
+  const [skillsOptions, setSkillsOptions] = useState<FilterOption<string>[]>([]);
 
   useEffect(() => {
     let isMounted = true;
 
-    getPopularTags()
-      .then((tags) => {
+    const loadOptions =
+      mode === "USERS" ? getPopularSkills() : getPopularTags();
+
+    loadOptions
+      .then((options) => {
         if (isMounted) {
-          setTagsOptions(tags.map(({ name }) => ({ value: name, label: name })).slice(0, MAX_TAG_FILTERS));
+          const formatted = options
+            .map(({ name }) => ({ value: name, label: name }))
+            .slice(0, MAX_TAG_FILTERS);
+          if (mode === "USERS") {
+            setSkillsOptions(formatted);
+          } else {
+            setTagsOptions(formatted);
+          }
         }
       })
       .catch((error: unknown) => {
-        console.error("Failed to load popular tags:", error);
+        console.error(
+          `Failed to load popular ${mode === "USERS" ? "skills" : "tags"}:`,
+          error,
+        );
       });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [mode]);
 
   const stageOptions: FilterOption<ProjectStage>[] = [
     { value: "IDEA", label: t("search.filters.groups.stage.options.idea") },
@@ -70,11 +93,16 @@ function FiltersCard({ onChange }: FiltersCardProps) {
   const handleReset = () => {
     setSelectedStages([]);
     setSelectedTags([]);
+    setSelectedSkills([]);
 
-    onChange({
-      stages: [],
-      tags: [],
-    });
+    if (mode === "USERS") {
+      onChange({ skills: [] });
+    } else {
+      onChange({
+        stages: [],
+        tags: [],
+      });
+    }
   };
 
   return (
@@ -93,21 +121,35 @@ function FiltersCard({ onChange }: FiltersCardProps) {
         </button>
       </div>
 
-      <FilterGroup
-        title={t("search.filters.groups.stage.title")}
-        options={stageOptions}
-        value={selectedStages}
-        onChange={handleStageChange}
-      />
+      {mode === "PROJECTS" ? (
+        <>
+          <FilterGroup
+            title={t("search.filters.groups.stage.title")}
+            options={stageOptions}
+            value={selectedStages}
+            onChange={handleStageChange}
+          />
 
-      <hr className="border-border my-4" />
+          <hr className="border-border my-4" />
 
-      <FilterGroup
-        title={t("search.filters.groups.tags.title")}
-        options={tagsOptions}
-        value={selectedTags}
-        onChange={handleTagsChange}
-      />
+          <FilterGroup
+            title={t("search.filters.groups.tags.title")}
+            options={tagsOptions}
+            value={selectedTags}
+            onChange={handleTagsChange}
+          />
+        </>
+      ) : (
+        <FilterGroup
+          title={t("search.filters.groups.skills.title")}
+          options={skillsOptions}
+          value={selectedSkills}
+          onChange={(skills) => {
+            setSelectedSkills(skills);
+            onChange({ skills });
+          }}
+        />
+      )}
     </Card>
   );
 }

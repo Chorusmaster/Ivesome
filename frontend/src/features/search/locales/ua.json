@@ -36,6 +36,9 @@
           "fintech": "Fintech",
           "saas": "SaaS"
         }
+      },
+      "skills": {
+        "title": "Навички"
       }
     }
   }
