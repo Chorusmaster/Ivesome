@@ -90,8 +90,10 @@ export async function searchPublicUsers(
   query?: string,
   sort: UserSearchSort = "relevant",
   requesterId?: string,
+  skills: string[] = [],
 ) {
   const searchTerm = query?.trim();
+  const skillFilters = [...new Set(skills.map((name) => name.trim()).filter(Boolean))];
 
   const users = await prisma.user.findMany({
     where: {
@@ -103,6 +105,9 @@ export async function searchPublicUsers(
             { settings: { is: { publicProfile: true } } },
           ],
         },
+        ...(skillFilters.length > 0
+          ? [{ skills: { some: { name: { in: skillFilters } } } }]
+          : []),
         ...(searchTerm
           ? [
               {

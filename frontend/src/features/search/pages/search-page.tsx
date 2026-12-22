@@ -3,7 +3,10 @@ import FiltersCard from "@/features/search/ui/filters-card";
 import { getProjects } from "@/features/projects/projects.api";
 import { useState, useEffect } from "react";
 import type { Project, ProjectSort } from "@/features/projects/projects.types";
-import type { ProjectFilters } from "@/features/search/ui/filters-card";
+import type {
+  ProjectFilters,
+  UserFilters,
+} from "@/features/search/ui/filters-card";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/auth.context";
@@ -39,6 +42,7 @@ function SearchPage() {
   const [users, setUsers] = useState<UserSearchResult[]>([]);
   const [sort, setSort] = useState<SearchSort>("relevant");
   const [filters, setFilters] = useState<ProjectFilters>({});
+  const [userFilters, setUserFilters] = useState<UserFilters>({});
 
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") ?? undefined;
@@ -93,7 +97,7 @@ function SearchPage() {
     };
 
     const loadUsers = async () => {
-      const results = await searchUsers(query, sort);
+      const results = await searchUsers(query, sort, userFilters.skills);
       setUsers(results);
     };
 
@@ -102,7 +106,7 @@ function SearchPage() {
     } else {
       loadUsers();
     }
-  }, [sort, filters, query, hasOrigin, origin, searchType]);
+  }, [sort, filters, userFilters, query, hasOrigin, origin, searchType]);
 
   return (
     <div className="main-container-narrow">
@@ -125,7 +129,10 @@ function SearchPage() {
             {t("search.categories.projects")}
           </button>
           <button
-            onClick={() => setSearchType("USERS")}
+            onClick={() => {
+              setSearchType("USERS");
+              if (sort === "relevant") setSort("newest");
+            }}
             className={
               "px-4 py-1 rounded-full cursor-pointer select-none" +
               (searchType == "USERS"
@@ -143,9 +150,11 @@ function SearchPage() {
             className="px-1 text-primary focus:outline-none"
             value={sort}
           >
-            <option value="relevant" className="text-black hover:bg-background">
-              {t("search.sort.options.relevant")}
-            </option>
+            {searchType === "PROJECTS" &&
+              <option value="relevant" className="text-black hover:bg-background">
+                {t("search.sort.options.relevant")}
+              </option>
+            }
             <option value="newest" className="text-black hover:bg-background">
               {t("search.sort.options.newest")}
             </option>
@@ -165,7 +174,7 @@ function SearchPage() {
 
       <div className="grid grid-cols-4 gap-4 mt-8">
         <div
-          className={`flex flex-col gap-6 ${searchType === "PROJECTS" ? "col-span-3" : "col-span-4"}`}
+          className="col-span-3 flex flex-col gap-6"
         >
           {searchType === "PROJECTS" && projects.length === 0 ? (
             <div className="text-muted text-subheading">
@@ -185,11 +194,19 @@ function SearchPage() {
             ))
           )}
         </div>
-        {searchType === "PROJECTS" && (
-          <aside>
-            <FiltersCard onChange={(f) => setFilters(f)} />
-          </aside>
-        )}
+        <aside>
+          {searchType === "PROJECTS" ? (
+            <FiltersCard
+              mode="PROJECTS"
+              onChange={(f) => setFilters(f as ProjectFilters)}
+            />
+          ) : (
+            <FiltersCard
+              mode="USERS"
+              onChange={(f) => setUserFilters(f as UserFilters)}
+            />
+          )}
+        </aside>
       </div>
     </div>
   );

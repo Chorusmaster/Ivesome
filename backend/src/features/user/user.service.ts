@@ -108,8 +108,9 @@ export async function searchUsers(
   query?: string,
   sort?: UserSearchSort,
   requesterId?: string,
+  skills?: string[],
 ) {
-  return searchPublicUsers(query, sort, requesterId);
+  return searchPublicUsers(query, sort, requesterId, skills);
 }
 
 export async function deleteUser(userId: string) {

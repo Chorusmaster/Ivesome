@@ -25,3 +25,7 @@ export function getTagSuggestions(search: string) {
 export function getPopularTags() {
   return searchTaxonomy("/tags", "");
 }
+
+export function getPopularSkills() {
+  return searchTaxonomy("/skills", "");
+}

@@ -1,5 +1,6 @@
 import type { UpdateProfileData, UserSearchResult } from "./profile.types";
 import { api } from "@/api/axios";
+import qs from "qs";
 
 export const updateProfile = async (data: UpdateProfileData) => {
   const formData = new FormData();
@@ -54,9 +55,16 @@ export const getUser = async (id: string) => {
 export const searchUsers = async (
   query?: string,
   sort?: "relevant" | "newest" | "popular" | "nearest",
+  skills?: string[],
 ) => {
   const { data } = await api.get<UserSearchResult[]>("/users", {
-    params: { ...(query && { query }), ...(sort && { sort }) },
+    params: {
+      ...(query && { query }),
+      ...(sort && { sort }),
+      ...((skills && skills.length > 0) && { skills }),
+    },
+    paramsSerializer: (params) =>
+      qs.stringify(params, { arrayFormat: "repeat" }),
   });
   return data;
 };

@@ -44,8 +44,21 @@ export async function searchUsersHandler(req: Request, res: Response) {
     throw new ApiError(422, "Invalid user search sort");
   }
 
+  const skills = (
+    Array.isArray(req.query.skills)
+      ? req.query.skills
+      : req.query.skills
+        ? [req.query.skills]
+        : []
+  ).filter((skill): skill is string => typeof skill === "string");
+
   res.json(
-    await searchUsers(query?.trim() || undefined, sort, req.user?.id),
+    await searchUsers(
+      query?.trim() || undefined,
+      sort,
+      req.user?.id,
+      skills,
+    ),
   );
 }
 
