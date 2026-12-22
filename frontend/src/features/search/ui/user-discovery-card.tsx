@@ -12,7 +12,7 @@ type UserDiscoveryCardProps = {
 };
 
 function UserDiscoveryCard({ user }: UserDiscoveryCardProps) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
 
   return (
@@ -30,11 +30,18 @@ function UserDiscoveryCard({ user }: UserDiscoveryCardProps) {
         <div className="min-w-0 flex-1">
           <div className="flex justify-between">
             <div>
-              <Link to={`/users/${user.id}`}>
-                <h2 className="font-heading text-heading text-text-primary hover:text-primary transition">
-                  {name || user.login}
-                </h2>
-              </Link>
+              <div className="flex gap-2">
+                <Link to={`/users/${user.id}`}>
+                  <h2 className="font-heading text-heading text-text-primary hover:text-primary transition">
+                    {name || user.login}
+                  </h2>
+                </Link>
+                {user.role === "ADMIN" && (
+                  <span className="mt-1 inline-block rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-small text-primary">
+                    {t("profile.adminLabel")}
+                  </span>
+                )}
+              </div>
               <p className="text-text-secondary">@{user.login}</p>
             </div>
             <div>

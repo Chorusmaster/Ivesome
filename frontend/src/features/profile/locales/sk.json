@@ -3,6 +3,7 @@
   "notFound": "Používateľ sa nenašiel",
   "reportError": "Nahlásenie sa nepodarilo odoslať. Skúste to znova.",
   "about": "O mne",
+  "adminLabel": "Administrátor",
   "header": {
     "anonymous": "Anonymný",
     "noBio": "Zatiaľ žiadny profilový popis",

@@ -125,6 +125,7 @@ export async function searchPublicUsers(
     select: {
       id: true,
       login: true,
+      role: true,
       firstName: true,
       lastName: true,
       avatarLink: true,

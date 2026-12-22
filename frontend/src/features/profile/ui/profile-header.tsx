@@ -8,9 +8,9 @@ import {
   MapPin,
   MessageSquare,
   Pencil,
+  Star,
 } from "lucide-react";
 import Avatar from "@/shared/ui/avatar";
-import { filePathToUrl } from "@/shared/lib/utils";
 import { getLocalizedCountryName } from "@/shared/lib/country-name";
 import type { User } from "@/features/auth/auth.types";
 import { ReportDialog } from "@/shared/ui/report-dialog";
@@ -90,6 +90,12 @@ function ProfileHeader({
                 <span className="flex items-center gap-1.5">
                   <Mail size={16} />
                   {user.email}
+                </span>
+              )}
+              {user.role === "ADMIN" && (
+                <span className="flex items-center gap-1">
+                  <Star size={16} />
+                  {t("profile.adminLabel")}
                 </span>
               )}
             </div>

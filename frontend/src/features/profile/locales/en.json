@@ -3,6 +3,7 @@
   "notFound": "User not found",
   "reportError": "Unable to submit report. Please try again.",
   "about": "About",
+  "adminLabel": "Admin",
   "header": {
     "anonymous": "Anonymous",
     "noBio": "No bio yet",

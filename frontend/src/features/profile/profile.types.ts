@@ -46,6 +46,7 @@ export interface ProfileLink {
 export type UserSearchResult = {
   id: string;
   login: string;
+  role: "USER" | "ADMIN";
   firstName: string | null;
   lastName: string | null;
   avatarLink: string | null;
