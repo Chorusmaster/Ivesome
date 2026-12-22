@@ -81,6 +81,7 @@ export async function getUserProfile(userId: string, requesterId?: string) {
     about,
     links,
     createdAt,
+    role,
   } = user;
 
   return {
@@ -97,6 +98,7 @@ export async function getUserProfile(userId: string, requesterId?: string) {
         : {}),
     bio,
     about,
+    role,
     skills: user.skills.map(({ name }) => name),
     interests: user.interests.map(({ name }) => name),
     links,
