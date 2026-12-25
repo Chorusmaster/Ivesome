@@ -19,6 +19,7 @@ export type ProjectFilters = {
 
 export type UserFilters = {
   skills?: string[];
+  roles?: ("ADMIN" | "USER")[];
 };
 
 type FiltersCardProps = {
@@ -31,6 +32,7 @@ function FiltersCard({ mode = "PROJECTS", onChange }: FiltersCardProps) {
   const [selectedStages, setSelectedStages] = useState<ProjectStage[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedRoles, setSelectedRoles] = useState<("ADMIN" | "USER")[]>([]);
   const [tagsOptions, setTagsOptions] = useState<FilterOption<string>[]>([]);
   const [skillsOptions, setSkillsOptions] = useState<FilterOption<string>[]>([]);
 
@@ -94,9 +96,10 @@ function FiltersCard({ mode = "PROJECTS", onChange }: FiltersCardProps) {
     setSelectedStages([]);
     setSelectedTags([]);
     setSelectedSkills([]);
+    setSelectedRoles([]);
 
     if (mode === "USERS") {
-      onChange({ skills: [] });
+      onChange({ skills: [], roles: [] });
     } else {
       onChange({
         stages: [],
@@ -140,15 +143,41 @@ function FiltersCard({ mode = "PROJECTS", onChange }: FiltersCardProps) {
           />
         </>
       ) : (
-        <FilterGroup
-          title={t("search.filters.groups.skills.title")}
-          options={skillsOptions}
-          value={selectedSkills}
-          onChange={(skills) => {
-            setSelectedSkills(skills);
-            onChange({ skills });
-          }}
-        />
+        <>
+          <FilterGroup
+            title={t("search.filters.groups.role.title")}
+            options={[
+              {
+                value: "ADMIN",
+                label: t("search.filters.groups.role.options.admins"),
+              },
+              {
+                value: "USER",
+                label: t("search.filters.groups.role.options.users"),
+              },
+            ]}
+            value={selectedRoles}
+            onChange={(roles) => {
+              setSelectedRoles(roles);
+              onChange({ skills: selectedSkills, roles });
+            }}
+          />
+
+          <hr className="border-border my-4" />
+
+          <FilterGroup
+            title={t("search.filters.groups.skills.title")}
+            options={skillsOptions}
+            value={selectedSkills}
+            onChange={(skills) => {
+              setSelectedSkills(skills);
+              onChange({
+                skills,
+                roles: selectedRoles,
+              });
+            }}
+          />
+        </>
       )}
     </Card>
   );

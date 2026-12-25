@@ -39,6 +39,13 @@
       },
       "skills": {
         "title": "Skills"
+      },
+      "role": {
+        "title": "Account type",
+        "options": {
+          "admins": "Admins",
+          "users": "Ordinary users"
+        }
       }
     }
   }

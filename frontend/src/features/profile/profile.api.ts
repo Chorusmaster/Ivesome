@@ -56,12 +56,14 @@ export const searchUsers = async (
   query?: string,
   sort?: "relevant" | "newest" | "popular" | "nearest",
   skills?: string[],
+  roles?: ("ADMIN" | "USER")[],
 ) => {
   const { data } = await api.get<UserSearchResult[]>("/users", {
     params: {
       ...(query && { query }),
       ...(sort && { sort }),
       ...((skills && skills.length > 0) && { skills }),
+      ...((roles && roles.length > 0) && { roles }),
     },
     paramsSerializer: (params) =>
       qs.stringify(params, { arrayFormat: "repeat" }),

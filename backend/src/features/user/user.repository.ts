@@ -2,7 +2,7 @@ import { prisma } from "../../config/database.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import type { Skill, Tag, User } from "../../generated/prisma/client.js";
 import type { CreateUserData, UpdateUserData } from "./user.types.js";
-import type { UserSearchSort, UserStatus } from "./user.types.js";
+import type { UserRole, UserSearchSort, UserStatus } from "./user.types.js";
 
 export type UserWithPreferences = User & {
   skills: Skill[];
@@ -91,6 +91,7 @@ export async function searchPublicUsers(
   sort: UserSearchSort = "relevant",
   requesterId?: string,
   skills: string[] = [],
+  roles: UserRole[] = [],
 ) {
   const searchTerm = query?.trim();
   const skillFilters = [...new Set(skills.map((name) => name.trim()).filter(Boolean))];
@@ -98,6 +99,7 @@ export async function searchPublicUsers(
   const users = await prisma.user.findMany({
     where: {
       status: "ACTIVE",
+      ...(roles.length > 0 && { role: { in: roles } }),
       AND: [
         {
           OR: [

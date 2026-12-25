@@ -39,6 +39,13 @@
       },
       "skills": {
         "title": "Zručnosti"
+      },
+      "role": {
+        "title": "Typ účtu",
+        "options": {
+          "admins": "Administrátori",
+          "users": "Bežní používatelia"
+        }
       }
     }
   }

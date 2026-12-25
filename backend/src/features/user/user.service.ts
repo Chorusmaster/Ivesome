@@ -1,5 +1,6 @@
 import type {
   RawUpdateUserData,
+  UserRole,
   UserSearchSort,
   UserStatus,
 } from "./user.types.js";
@@ -111,8 +112,9 @@ export async function searchUsers(
   sort?: UserSearchSort,
   requesterId?: string,
   skills?: string[],
+  roles?: UserRole[],
 ) {
-  return searchPublicUsers(query, sort, requesterId, skills);
+  return searchPublicUsers(query, sort, requesterId, skills, roles);
 }
 
 export async function deleteUser(userId: string) {

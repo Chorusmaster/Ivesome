@@ -9,12 +9,18 @@ import {
 import { getParam } from "../../utils/validation.js";
 import { ApiError } from "../../types/error.types.js";
 import {
+  USER_ROLE_VALUES,
   USER_SEARCH_SORT_VALUES,
+  type UserRole,
   type UserSearchSort,
 } from "./user.types.js";
 
 function isUserSearchSort(value: unknown): value is UserSearchSort {
   return USER_SEARCH_SORT_VALUES.some((sort) => sort === value);
+}
+
+function isUserRole(value: unknown): value is UserRole {
+  return USER_ROLE_VALUES.some((role) => role === value);
 }
 
 export async function updateProfileHandler(req: Request, res: Response) {
@@ -44,6 +50,20 @@ export async function searchUsersHandler(req: Request, res: Response) {
     throw new ApiError(422, "Invalid user search sort");
   }
 
+  const roleValues: unknown[] = (
+    Array.isArray(req.query.roles)
+      ? req.query.roles
+      : req.query.roles
+        ? [req.query.roles]
+        : []
+  );
+  const roles = roleValues.map((role) => {
+    if (!isUserRole(role)) {
+      throw new ApiError(422, "Invalid user search role");
+    }
+    return role;
+  });
+
   const skills = (
     Array.isArray(req.query.skills)
       ? req.query.skills
@@ -58,6 +78,7 @@ export async function searchUsersHandler(req: Request, res: Response) {
       sort,
       req.user?.id,
       skills,
+      roles,
     ),
   );
 }

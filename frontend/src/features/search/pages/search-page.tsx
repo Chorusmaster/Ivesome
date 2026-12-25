@@ -97,7 +97,12 @@ function SearchPage() {
     };
 
     const loadUsers = async () => {
-      const results = await searchUsers(query, sort, userFilters.skills);
+      const results = await searchUsers(
+        query,
+        sort,
+        userFilters.skills,
+        userFilters.roles,
+      );
       setUsers(results);
     };
 
