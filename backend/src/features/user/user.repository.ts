@@ -67,6 +67,19 @@ export async function getAllUsers(): Promise<User[]> {
   return prisma.user.findMany();
 }
 
+export async function getBlockedUsers() {
+  return prisma.user.findMany({
+    where: { status: "BLOCKED" },
+    select: {
+      id: true,
+      login: true,
+      firstName: true,
+      lastName: true,
+    },
+    orderBy: { login: "asc" },
+  });
+}
+
 function getDistance(
   first: { latitude: number; longitude: number },
   second: { latitude: number; longitude: number },

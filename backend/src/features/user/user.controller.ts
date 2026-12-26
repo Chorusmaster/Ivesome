@@ -3,6 +3,7 @@ import {
   updateProfile,
   getUserProfile,
   deleteUser,
+  listBlockedUsers,
   searchUsers,
   updateUserStatus,
 } from "./user.service.js";
@@ -29,7 +30,11 @@ export async function updateProfileHandler(req: Request, res: Response) {
 
 export async function getUserHandler(req: Request, res: Response) {
   res.json(
-    await getUserProfile(getParam(req.params.id, "user id"), req.user?.id),
+    await getUserProfile(
+      getParam(req.params.id, "user id"),
+      req.user?.id,
+      req.user?.role,
+    ),
   );
 }
 
@@ -60,6 +65,10 @@ export async function searchUsersHandler(req: Request, res: Response) {
       skills,
     ),
   );
+}
+
+export async function listBlockedUsersHandler(_req: Request, res: Response) {
+  res.json(await listBlockedUsers());
 }
 
 export async function deleteMeHandler(req: Request, res: Response) {

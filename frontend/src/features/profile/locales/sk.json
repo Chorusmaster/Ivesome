@@ -2,6 +2,7 @@
   "loading": "Načítavanie...",
   "notFound": "Používateľ sa nenašiel",
   "reportError": "Nahlásenie sa nepodarilo odoslať. Skúste to znova.",
+  "statusUpdateError": "Stav používateľa sa nepodarilo aktualizovať. Skúste to znova.",
   "about": "O mne",
   "adminLabel": "Administrátor",
   "header": {
@@ -10,7 +11,11 @@
     "joined": "Pripojil sa {{time}}",
     "editProfile": "Upraviť profil",
     "sendMessage": "Odoslať správu",
-    "reportUser": "Nahlásiť používateľa"
+    "reportUser": "Nahlásiť používateľa",
+    "blockUser": "Zablokovať používateľa",
+    "unblockUser": "Odblokovať používateľa",
+    "blockingUser": "Blokovanie...",
+    "unblockingUser": "Odblokovanie..."
   },
   "projects": {
     "title": "Nápady a projekty",
