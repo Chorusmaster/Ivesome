@@ -14,6 +14,7 @@ import ProfileSidebar from "@/features/profile/ui/profile-sidebar";
 import ProfileAbout from "../ui/profile-about";
 import type { ProfileStats } from "../profile.types";
 import { createReport } from "@/features/reports/reports.api";
+import { updateUserStatus } from "@/features/profile/profile.api";
 
 function ProfilePage() {
   const { t } = useTranslation();
@@ -29,6 +30,9 @@ function ProfilePage() {
   const [reportReason, setReportReason] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportError, setReportError] = useState("");
+  const [blockSubmitting, setBlockSubmitting] = useState(false);
+  const [blockError, setBlockError] = useState("");
+  const [profileBlocked, setProfileBlocked] = useState(false);
 
   async function startConversation(userId: string) {
     const conversation = await createConversation(userId);
@@ -71,6 +75,23 @@ function ProfilePage() {
     }
   }
 
+  async function handleBlockUser() {
+    if (!profileUser) return;
+
+    setBlockSubmitting(true);
+    setBlockError("");
+    const nextStatus = profileBlocked ? "ACTIVE" : "BLOCKED";
+
+    try {
+      await updateUserStatus(profileUser.id, nextStatus);
+      setProfileBlocked(nextStatus === "BLOCKED");
+    } catch {
+      setBlockError(t("profile.statusUpdateError"));
+    } finally {
+      setBlockSubmitting(false);
+    }
+  }
+
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -80,6 +101,8 @@ function ProfilePage() {
           ? await getUser(userId)
           : (currentUser ?? (await refreshUser()));
 
+        setProfileBlocked(targetUser.status === "BLOCKED");
+        setBlockError("");
         setProfileUser(targetUser);
 
         const projects = await getUserProjects(targetUser.id);
@@ -109,8 +132,17 @@ function ProfilePage() {
       <ProfileHeader
         user={profileUser}
         isOwnProfile={!!isOwnProfile}
-        canReport={!!currentUser && !isOwnProfile}
+        canReport={
+          !!currentUser && currentUser.role !== "ADMIN" && !isOwnProfile
+        }
+        canBlock={
+          !!currentUser && currentUser.role === "ADMIN" && !isOwnProfile
+        }
+        blocked={profileBlocked}
+        blockSubmitting={blockSubmitting}
+        blockError={blockError}
         onMessage={() => startConversation(profileUser.id)}
+        onBlockUser={handleBlockUser}
         reportOpen={reportOpen}
         reportReason={reportReason}
         reportSubmitting={reportSubmitting}

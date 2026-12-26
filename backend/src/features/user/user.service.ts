@@ -5,6 +5,7 @@ import type {
 } from "./user.types.js";
 import {
   deleteUserById,
+  getBlockedUsers as getBlockedUsersDb,
   getUserById,
   searchPublicUsers,
   updateUser,
@@ -55,7 +56,11 @@ export async function getUser(userId: string) {
   };
 }
 
-export async function getUserProfile(userId: string, requesterId?: string) {
+export async function getUserProfile(
+  userId: string,
+  requesterId?: string,
+  requesterRole?: "USER" | "ADMIN",
+) {
   const user = await getUserById(userId);
 
   if (!user) {
@@ -82,6 +87,7 @@ export async function getUserProfile(userId: string, requesterId?: string) {
     links,
     createdAt,
     role,
+    status
   } = user;
 
   return {
@@ -99,6 +105,7 @@ export async function getUserProfile(userId: string, requesterId?: string) {
     bio,
     about,
     role,
+    ...(isOwner || requesterRole === "ADMIN" ? { status } : {}),
     skills: user.skills.map(({ name }) => name),
     interests: user.interests.map(({ name }) => name),
     links,
@@ -113,6 +120,10 @@ export async function searchUsers(
   skills?: string[],
 ) {
   return searchPublicUsers(query, sort, requesterId, skills);
+}
+
+export async function listBlockedUsers() {
+  return getBlockedUsersDb();
 }
 
 export async function deleteUser(userId: string) {

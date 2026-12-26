@@ -7,6 +7,7 @@ import {
   getUserHandler,
   searchUsersHandler,
   deleteMeHandler,
+  listBlockedUsersHandler,
   updateUserStatusHandler,
 } from "./user.controller.js";
 import { upload } from "../storage/storage.service.js";
@@ -29,6 +30,13 @@ router.put(
 router.get("/user/:id", optionalAuth, getUserHandler);
 
 router.get("/users", optionalAuth, searchUsersHandler);
+
+router.get(
+  "/users/blocked",
+  authenticate,
+  requireAdmin,
+  listBlockedUsersHandler,
+);
 
 router.delete("/users/me", authenticate, deleteMeHandler);
 

@@ -1,4 +1,8 @@
-import type { UpdateProfileData, UserSearchResult } from "./profile.types";
+import type {
+  BlockedUser,
+  UpdateProfileData,
+  UserSearchResult,
+} from "./profile.types";
 import { api } from "@/api/axios";
 import qs from "qs";
 
@@ -74,5 +78,10 @@ export const updateUserStatus = async (
   status: "ACTIVE" | "BLOCKED",
 ) => {
   const { data } = await api.patch(`/users/${userId}/status`, { status });
+  return data;
+};
+
+export const getBlockedUsers = async () => {
+  const { data } = await api.get<BlockedUser[]>("/users/blocked");
   return data;
 };

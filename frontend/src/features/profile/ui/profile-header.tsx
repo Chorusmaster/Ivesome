@@ -3,6 +3,7 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { useTranslation } from "react-i18next";
 import {
   Calendar,
+  Ban,
   Flag,
   Mail,
   MapPin,
@@ -20,7 +21,12 @@ type ProfileHeaderProps = {
   user: User;
   isOwnProfile: boolean;
   canReport: boolean;
+  canBlock: boolean;
+  blocked: boolean;
+  blockSubmitting: boolean;
+  blockError: string;
   onMessage: () => void;
+  onBlockUser: () => void;
   reportOpen: boolean;
   reportReason: string;
   reportSubmitting: boolean;
@@ -34,7 +40,12 @@ function ProfileHeader({
   user,
   isOwnProfile,
   canReport,
+  canBlock,
+  blocked,
+  blockSubmitting,
+  blockError,
   onMessage,
+  onBlockUser,
   reportOpen,
   reportReason,
   reportSubmitting,
@@ -118,6 +129,32 @@ function ProfileHeader({
               <MessageSquare size={16} />
               {t("profile.header.sendMessage")}
             </button>
+            {canBlock && (
+              <div className="flex flex-col items-end">
+                <button
+                  type="button"
+                  onClick={onBlockUser}
+                  disabled={blockSubmitting}
+                  className="button border border-border text-muted hover:text-danger hover:border-danger disabled:opacity-50 transition h-10 flex items-center gap-2"
+                >
+                  <Ban size={16} />
+                  {blockSubmitting
+                    ? t(
+                        blocked
+                          ? "profile.header.unblockingUser"
+                          : "profile.header.blockingUser",
+                      )
+                    : t(
+                        blocked
+                          ? "profile.header.unblockUser"
+                          : "profile.header.blockUser",
+                      )}
+                </button>
+                {blockError && (
+                  <p className="mt-1 text-small text-danger">{blockError}</p>
+                )}
+              </div>
+            )}
             {canReport && (
               <>
                 <button

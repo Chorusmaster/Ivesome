@@ -55,3 +55,10 @@ export type UserSearchResult = {
   skills: string[];
   createdAt: string;
 };
+
+export type BlockedUser = {
+  id: string;
+  login: string;
+  firstName: string | null;
+  lastName: string | null;
+};

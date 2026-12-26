@@ -1,6 +1,15 @@
 {
   "pageTitle": "Administrátorský panel",
   "pageDescription": "Moderovanie komunity a monitorovanie systému",
+  "blockedUsers": {
+    "heading": "Zablokovaní používatelia",
+    "loading": "Načítavanie zablokovaných používateľov...",
+    "empty": "Nie sú tu žiadni zablokovaní používatelia.",
+    "loadError": "Zablokovaných používateľov sa nepodarilo načítať.",
+    "unblock": "Odblokovať",
+    "unblocking": "Odblokovanie...",
+    "unblockError": "Používateľa sa nepodarilo odblokovať. Skúste to znova."
+  },
   "reports": {
     "heading": "Nahlásenia",
     "filters": {
